@@ -1,5 +1,5 @@
 // TriTrack service worker — network-first with cache fallback (offline support)
-const CACHE = 'tritrack-v2';
+const CACHE = 'tritrack-v3';
 const SHELL = [
   '.', 'index.html', 'css/styles.css',
   'js/app.js', 'js/data.js', 'js/storage.js', 'js/sync.js', 'js/config.js',

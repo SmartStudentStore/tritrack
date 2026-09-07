@@ -98,6 +98,19 @@ GIFs of the movement are ideal; a clear photo of the key position also works.
 | 63 | `neck-curl` | Lying neck curl |
 | 64 | `shrugs` | Shrugs |
 
+## 🟣 Daily Habits (optional — simple icons work great here)
+| # | File name | Shows |
+|---|-----------|-------|
+| 70 | `calorie-tracking` | Food logging / tracking app |
+| 71 | `retention` | Discipline/streak imagery (calendar, monk mode, etc.) |
+| 72 | `cold-shower` | Cold shower / ice bath |
+| 73 | `face-care` | Moisturizing / cleansing face |
+| 74 | `dermaroll` | Dermaroller / minoxidil routine |
+| 75 | `supplements` | Supplement pills/powder (ashwagandha, creatine, omega-3) |
+| 76 | `water` | Glasses of water |
+| 77 | `jawline-training` | Chin tuck / jawline exercise |
+| 78 | `reading` | Reading a book at night |
+
 ## 🔵 Content (optional — these are counters, an icon/meme is fine)
 | # | File name | Shows |
 |---|-----------|-------|

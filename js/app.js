@@ -231,6 +231,7 @@ function renderAnalytics() {
     { key: 'gym',     name: 'Gym',     color: PROGRAM_COLORS.gym },
     { key: 'content', name: 'Content', color: PROGRAM_COLORS.content },
     { key: 'jump',    name: 'Jumping', color: PROGRAM_COLORS.jump },
+    { key: 'daily',   name: 'Daily',   color: PROGRAM_COLORS.daily },
   ];
 
   const W = 340, H = 200, PL = 30, PR = 8, PT = 10, PB = 24;
@@ -323,7 +324,7 @@ function renderAccount() {
     ${body}
     <div class="card card-muted">
       <h3>About TriTrack</h3>
-      <p><span class="dotk" style="background:${PROGRAM_COLORS.gym}"></span>Gym &nbsp; <span class="dotk" style="background:${PROGRAM_COLORS.content}"></span>Content &nbsp; <span class="dotk" style="background:${PROGRAM_COLORS.jump}"></span>Jumping</p>
+      <p><span class="dotk" style="background:${PROGRAM_COLORS.gym}"></span>Gym &nbsp; <span class="dotk" style="background:${PROGRAM_COLORS.content}"></span>Content &nbsp; <span class="dotk" style="background:${PROGRAM_COLORS.jump}"></span>Jumping &nbsp; <span class="dotk" style="background:${PROGRAM_COLORS.daily}"></span>Daily</p>
       <p>Tap a day's session to see its tasks. Tap a task's name for form cues + demo image. A session auto-completes when every non-optional task is done.</p>
     </div>`;
 }

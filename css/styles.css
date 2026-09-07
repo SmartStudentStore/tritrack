@@ -178,13 +178,13 @@ body {
 .week-day.sel .wd-chip:not(.wd-done) { background: rgba(255,255,255,0.14); color: #fff; }
 
 /* ---------- analytics ---------- */
-.stat-tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 14px; }
+.stat-tiles { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; margin-bottom: 14px; }
 .stat-tile {
   background: var(--card); border-radius: 12px; border-top: 4px solid var(--c);
   padding: 10px 6px; display: flex; flex-direction: column; align-items: center;
   box-shadow: 0 1px 3px rgba(0,0,0,0.05);
 }
-.stat-val { font-size: 1.15rem; font-weight: 800; color: var(--c); }
+.stat-val { font-size: 1.05rem; font-weight: 800; color: var(--c); }
 .stat-name { font-size: 0.68rem; font-weight: 700; }
 .stat-sub { font-size: 0.58rem; color: var(--muted); }
 .chart-card { background: var(--card); border-radius: var(--radius); padding: 14px; box-shadow: 0 1px 3px rgba(0,0,0,0.05); }

@@ -9,6 +9,7 @@ export const PROGRAM_COLORS = {
   gym: '#dc2626',
   content: '#2563eb',
   jump: '#16a34a',
+  daily: '#7c3aed',
   overall: '#111111',
 };
 
@@ -250,6 +251,37 @@ const mkContentTask = (id, label, target, desc, cues) => [
   { id, label, type: 'count', target, img: id, desc, cues },
 ];
 
+// ---------- DAILY (purples) — every-day habits ----------
+const DAILY_TASKS = [
+  { id: 'calorie-tracking', label: 'Calorie Tracking', img: 'calorie-tracking',
+    desc: 'Log everything you eat today. What gets measured gets managed — this is how the gym and jump work actually shows up.',
+    cues: ['Log meals AS you eat them, not from memory at night', 'Hit your protein target first, calories second', 'Estimate honestly when eating out — a rough log beats no log', 'Check the day’s total before your last meal so you can adjust'] },
+  { id: 'sr', label: 'SR', img: 'retention',
+    desc: 'Daily retention discipline. Check it off each night you held the line — the streak is the win.',
+    cues: ['Urges come in waves and pass in 10–15 minutes — walk, shower, or train through them', 'Redirect the energy: it’s fuel for workouts, jumps, and content', 'Phone out of the bed, sleep at a set time — late-night scrolling is the main trigger', 'A slip is one day, not the end — reset and continue the next morning'] },
+  { id: 'cold-30s', label: '30s Cold Shower', img: 'cold-shower',
+    desc: 'Finish your shower with 30 seconds fully cold. Daily rep of doing the hard thing on purpose.',
+    cues: ['Turn it all the way cold — shoulders and head under, no easing in', 'Slow long exhales; don’t gasp or hyperventilate', 'Count the 30 seconds out loud or in your head', 'The dread before is the exercise — the water is the easy part'] },
+  { id: 'mc-face', label: 'M&C Face', img: 'face-care',
+    desc: 'Moisturize and clean face — daily skincare basics.',
+    cues: ['Cleanse first, then moisturize while skin is still slightly damp', 'Lukewarm water, not hot — hot strips the skin', 'Gentle pressure; don’t scrub', 'Consistency beats fancy products'] },
+  { id: 'sdrm-face', label: 'S+DRM', img: 'dermaroll',
+    desc: 'Shave face + dermaroll and minoxidil for hair.',
+    cues: ['Shave with the grain on clean, warm skin', 'Disinfect the dermaroller with alcohol before AND after every use', 'Never roll over irritated or broken skin — skip a day if it’s red', 'Apply minoxidil to a dry scalp and wash hands after'] },
+  { id: 'supps', label: 'Supps', img: 'supplements',
+    desc: 'Daily supplements: Ashwagandha, Creatine, Omega-3s.',
+    cues: ['Creatine: 5g every day, timing doesn’t matter — consistency does', 'Omega-3s with a meal containing fat for absorption', 'Ashwagandha is commonly taken in the evening', 'Pair with an existing habit (same time as a meal) so you never forget'] },
+  { id: 'water-3', label: '3 Glasses Water (AM)', img: 'water',
+    desc: 'Drink 3 glasses of water in the morning, before anything else.',
+    cues: ['Fill a bottle/glasses the night before so it’s zero-effort', 'First glass immediately on waking', 'All 3 down before your first coffee or food', 'You’re rehydrating from 8 hours of nothing — this is the easiest win of the day'] },
+  { id: 'lmtrain', label: 'LMTrain', img: 'jawline-training',
+    desc: 'Eye and jawline training: chin tucks, neck curls, UUDD, eyebrow pull squint, masseter chewing.',
+    cues: ['Chin tucks: pull the chin straight back, hold 3s each', 'Neck curls: slow and controlled, no jerking', 'UUDD + eyebrow pull squint: deliberate reps, feel the muscles work', 'Masseter chewing: even reps on BOTH sides to stay symmetrical', 'Stop anything that causes jaw pain or clicking'] },
+  { id: 'read-5', label: 'Read 5 Pages', img: 'reading',
+    desc: 'Read a minimum of 5 pages at night — the floor is low on purpose.',
+    cues: ['Physical book or e-reader in bed instead of the phone', '5 pages is the minimum, not the target — momentum usually carries you further', 'Same time each night so it glues to your sleep routine', 'Keep the book on your pillow so you can’t skip it'] },
+];
+
 // ---------- SUBCLASSES ----------
 export const PROGRAMS = {
   gym: {
@@ -280,6 +312,12 @@ export const PROGRAMS = {
         ['Watch each once end-to-end as a viewer would', 'Title/caption/hashtags written and attached', 'Export settings correct for the platform', 'Tap + for each video that is 100% ready']) },
     },
   },
+  daily: {
+    id: 'daily', name: 'Daily', color: PROGRAM_COLORS.daily,
+    subclasses: {
+      habits: { id: 'habits', name: 'Daily Habits', short: 'Daily', color: '#7c3aed', tasks: DAILY_TASKS },
+    },
+  },
   jump: {
     id: 'jump', name: 'Jumping', color: PROGRAM_COLORS.jump,
     subclasses: {
@@ -295,13 +333,13 @@ export const PROGRAMS = {
 // ---------- WEEKLY SCHEDULE ----------
 // day index: 0=Sunday ... 6=Saturday (JS Date.getDay())
 export const SCHEDULE = {
-  1: ['gym.legs',  'content.editing',   'jump.plyo1'],   // Monday
-  2: ['gym.upper', 'content.posting',   'jump.iso'],     // Tuesday
-  3: ['gym.rest',  'content.ideas',     'jump.session'], // Wednesday
-  4: ['gym.legs',  'content.scripting', 'jump.plyo2'],   // Thursday
-  5: ['gym.upper', 'content.filming'],                   // Friday
-  6: ['gym.rest',  'jump.stretch'],                      // Saturday
-  0: ['gym.upper'],                                      // Sunday
+  1: ['gym.legs',  'content.editing',   'jump.plyo1',   'daily.habits'], // Monday
+  2: ['gym.upper', 'content.posting',   'jump.iso',     'daily.habits'], // Tuesday
+  3: ['gym.rest',  'content.ideas',     'jump.session', 'daily.habits'], // Wednesday
+  4: ['gym.legs',  'content.scripting', 'jump.plyo2',   'daily.habits'], // Thursday
+  5: ['gym.upper', 'content.filming',   'daily.habits'],                 // Friday
+  6: ['gym.rest',  'jump.stretch',      'daily.habits'],                 // Saturday
+  0: ['gym.upper', 'daily.habits'],                                      // Sunday
 };
 
 export function getSubclass(ref) {

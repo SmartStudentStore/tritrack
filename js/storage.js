@@ -137,13 +137,14 @@ export function subclassComplete(state, date, ref) {
 // Per-day completion per program (null = not scheduled that day)
 export function dayProgramStats(state, date) {
   const refs = scheduledFor(date);
-  const byProgram = { gym: [], content: [], jump: [] };
+  const byProgram = { gym: [], content: [], jump: [], daily: [] };
   for (const { program, ref } of refs) byProgram[program.id].push(subclassProgress(state, date, ref));
   const avg = a => a.length ? a.reduce((s, v) => s + v, 0) / a.length : null;
-  const gym = avg(byProgram.gym), content = avg(byProgram.content), jump = avg(byProgram.jump);
-  const present = [gym, content, jump].filter(v => v !== null);
+  const gym = avg(byProgram.gym), content = avg(byProgram.content),
+        jump = avg(byProgram.jump), daily = avg(byProgram.daily);
+  const present = [gym, content, jump, daily].filter(v => v !== null);
   const overall = present.length ? present.reduce((s, v) => s + v, 0) / present.length : null;
-  return { gym, content, jump, overall };
+  return { gym, content, jump, daily, overall };
 }
 
 // Merge two states (for sync): checkbox = OR, counter = max. Monotonic-safe.
