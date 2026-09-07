@@ -107,6 +107,35 @@ body {
 .count { font-weight: 700; font-variant-numeric: tabular-nums; min-width: 44px; text-align: center; }
 .count-done { color: var(--c); }
 
+/* ---------- strength set tracker ---------- */
+.set-tracker { padding: 0 6px 10px 42px; display: flex; flex-direction: column; gap: 6px; }
+.set-goal { font-size: 0.73rem; color: var(--c); font-weight: 600; line-height: 1.35; }
+.set-goal b { font-weight: 800; }
+.set-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.set-chip {
+  border: 1.5px solid var(--c); color: var(--c); background: var(--card);
+  border-radius: 999px; padding: 3px 10px; font-size: 0.75rem; font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.set-chip.set-pr { background: var(--c); color: #fff; }
+.set-add {
+  border: 1.5px dashed var(--c); color: var(--c); background: none;
+  border-radius: 999px; padding: 3px 10px; font: inherit; font-size: 0.75rem; font-weight: 700;
+  cursor: pointer;
+}
+.set-undo {
+  border: none; background: none; color: var(--muted); font: inherit; font-size: 0.85rem;
+  cursor: pointer; padding: 2px 4px;
+}
+.set-form { display: inline-flex; align-items: center; gap: 5px; }
+.set-in {
+  width: 58px; padding: 6px 7px; border: 1.5px solid var(--c); border-radius: 9px;
+  font: inherit; font-size: 0.85rem; font-weight: 600; text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.set-in:focus { outline: none; box-shadow: 0 0 0 2px var(--c-soft); }
+.set-x { color: var(--muted); font-size: 0.8rem; }
+
 /* ---------- info card ---------- */
 .info-card { padding: 4px 10px 12px; animation: drop 0.15s ease; }
 @keyframes drop { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; } }

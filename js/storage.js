@@ -69,6 +69,51 @@ export function setCount(state, date, ref, task, count) {
   saveState(state);
 }
 
+// ---------- strength set logging (gym progressive overload) ----------
+// day.sets = { "<taskKey>": [{w, r}, ...] }  (w in lb; 0 = bodyweight)
+
+export function getLoggedSets(state, date, ref, task) {
+  const day = state.days[dateKey(date)];
+  return day?.sets?.[taskKey(ref, task.id)] || [];
+}
+
+export function logSet(state, date, ref, task, w, r) {
+  const day = dayEntry(state, date);
+  if (!day.sets) day.sets = {};
+  const k = taskKey(ref, task.id);
+  (day.sets[k] = day.sets[k] || []).push({ w, r });
+  if (day.sets[k].length >= (task.sets || 2)) day.tasks[k] = true; // auto-complete
+  saveState(state);
+}
+
+export function removeLastSet(state, date, ref, task) {
+  const day = dayEntry(state, date);
+  const k = taskKey(ref, task.id);
+  const arr = day.sets?.[k];
+  if (!arr?.length) return;
+  arr.pop();
+  if (!arr.length) delete day.sets[k];
+  if ((day.sets?.[k]?.length || 0) < (task.sets || 2)) delete day.tasks[k];
+  saveState(state);
+}
+
+// a beats b when heavier, or same weight for more reps
+export const beatsSet = (a, b) => !b || a.w > b.w || (a.w === b.w && a.r > b.r);
+
+// Best set from any PREVIOUS day (excludes the date being viewed) — the target to beat.
+export function bestPreviousSet(state, date, ref, task) {
+  const k = taskKey(ref, task.id);
+  const today = dateKey(date);
+  let best = null, bestDate = null;
+  for (const [d, day] of Object.entries(state.days)) {
+    if (d === today) continue;
+    for (const s of day.sets?.[k] || []) {
+      if (beatsSet(s, best)) { best = s; bestDate = d; }
+    }
+  }
+  return best ? { ...best, date: bestDate } : null;
+}
+
 // Fraction of REQUIRED (non-optional) tasks done for a subclass on a date.
 export function subclassProgress(state, date, ref) {
   const { subclass } = getSubclass(ref);
@@ -117,7 +162,16 @@ export function mergeStates(a, b) {
       const v = Math.max(da.counters?.[k] || 0, db.counters?.[k] || 0);
       if (v) counters[k] = v;
     }
-    out.days[d] = { tasks, counters };
+    // sets: keep the richer log (more sets; tie → higher total volume)
+    const sets = {};
+    const volume = arr => arr.reduce((s, x) => s + (x.w || 1) * x.r, 0);
+    for (const k of new Set([...Object.keys(da.sets || {}), ...Object.keys(db.sets || {})])) {
+      const sa = da.sets?.[k] || [], sb = db.sets?.[k] || [];
+      const win = sa.length !== sb.length ? (sa.length > sb.length ? sa : sb)
+        : (volume(sa) >= volume(sb) ? sa : sb);
+      if (win.length) sets[k] = win;
+    }
+    out.days[d] = { tasks, counters, ...(Object.keys(sets).length ? { sets } : {}) };
   }
   return out;
 }

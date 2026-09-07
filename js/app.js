@@ -5,6 +5,7 @@ import { PROGRAMS, PROGRAM_COLORS, scheduledFor, getSubclass } from './data.js';
 import {
   loadState, dateKey, isTaskDone, getCount, toggleTask, setCount,
   subclassProgress, subclassComplete, dayProgramStats,
+  getLoggedSets, logSet, removeLastSet, bestPreviousSet, beatsSet,
 } from './storage.js';
 import { initSync, syncConfigured, currentUser, onSyncChange, signIn, signUp, signOut, schedulePush } from './sync.js';
 
@@ -13,6 +14,7 @@ let view = 'today';               // today | analytics | account
 let selectedDate = new Date();    // day shown in Today view
 let openSubclass = null;          // ref of the expanded subclass panel
 let openInfoTask = null;          // taskKey of the open info card
+let openSetForm = null;           // taskKey of the open set-entry form
 let syncStatus = syncConfigured() ? 'off' : 'unconfigured';
 
 const $app = document.getElementById('app');
@@ -114,6 +116,50 @@ function renderTask(ref, t) {
         </button>
       </div>
       ${infoOpen ? renderInfoCard(t) : ''}
+      ${isStrengthTask(ref, t) ? renderSetTracker(ref, t) : ''}
+    </div>`;
+}
+
+// gym exercises (not rest day, not counters) get progressive-overload set logging
+const isStrengthTask = (ref, t) => ref.startsWith('gym.') && t.type !== 'count' && t.id !== 'rest-day';
+
+function renderSetTracker(ref, t) {
+  const tk = `${ref}.${t.id}`;
+  const sets = getLoggedSets(state, selectedDate, ref, t);
+  const best = bestPreviousSet(state, selectedDate, ref, t);
+  const targetSets = t.sets || 2;
+
+  const fmtSet = s => s.w > 0 ? `${s.w}lb × ${s.r}` : `${s.r} reps`;
+  const goal = best
+    ? `Best: <b>${fmtSet(best)}</b> · 🎯 beat it: <b>${best.w > 0 ? `${best.w + 5}lb × ${best.r} or ${best.w}lb × ${best.r + 1}` : `${best.r + 1} reps`}</b>`
+    : '🎯 First session — log your sets to set the baseline';
+
+  const chips = sets.map((s, i) => {
+    const pr = beatsSet(s, best);
+    return `<span class="set-chip ${pr ? 'set-pr' : ''}">S${i + 1} · ${fmtSet(s)}${pr ? ' 🔥' : ''}</span>`;
+  }).join('');
+
+  let form = '';
+  if (openSetForm === tk) {
+    const prefW = sets.length ? sets[sets.length - 1].w : (best && best.w > 0 ? best.w + 5 : '');
+    const prefR = best ? best.r + (best.w > 0 ? 0 : 1) : '';
+    form = `
+      <span class="set-form">
+        <input class="set-in" id="setw-${tk}" type="number" inputmode="decimal" min="0" step="2.5" placeholder="lb" value="${prefW}">
+        <span class="set-x">×</span>
+        <input class="set-in" id="setr-${tk}" type="number" inputmode="numeric" min="1" step="1" placeholder="reps" value="${prefR}">
+        <button class="cbtn cbtn-plus" data-action="save-set" data-ref="${ref}" data-task="${t.id}" aria-label="log set">✓</button>
+      </span>`;
+  }
+
+  return `
+    <div class="set-tracker">
+      <div class="set-goal">${goal}</div>
+      <div class="set-row">
+        ${chips}
+        ${form || `<button class="set-add" data-action="open-set-form" data-taskkey="${tk}">+ Set ${Math.min(sets.length + 1, 99)}${sets.length < targetSets ? ` of ${targetSets}` : ''}</button>`}
+        ${sets.length && !form ? `<button class="set-undo" data-action="undo-set" data-ref="${ref}" data-task="${t.id}" aria-label="remove last set">↩</button>` : ''}
+      </div>
     </div>`;
 }
 
@@ -328,6 +374,29 @@ document.addEventListener('click', async e => {
     setCount(state, selectedDate, btn.dataset.ref, task, cur + Number(btn.dataset.delta));
     changed();
   }
+  else if (a === 'open-set-form') {
+    openSetForm = openSetForm === btn.dataset.taskkey ? null : btn.dataset.taskkey;
+    render();
+    document.getElementById(`setw-${openSetForm}`)?.focus();
+  }
+  else if (a === 'save-set') {
+    const ref = btn.dataset.ref;
+    const { subclass } = getSubclass(ref);
+    const task = subclass.tasks.find(t => t.id === btn.dataset.task);
+    const tk = `${ref}.${task.id}`;
+    const w = parseFloat(document.getElementById(`setw-${tk}`)?.value) || 0;
+    const r = parseInt(document.getElementById(`setr-${tk}`)?.value, 10);
+    if (!r || r < 1) { document.getElementById(`setr-${tk}`)?.focus(); return; }
+    logSet(state, selectedDate, ref, task, w, r);
+    if (getLoggedSets(state, selectedDate, ref, task).length >= (task.sets || 2)) openSetForm = null;
+    changed();
+  }
+  else if (a === 'undo-set') {
+    const { subclass } = getSubclass(btn.dataset.ref);
+    const task = subclass.tasks.find(t => t.id === btn.dataset.task);
+    removeLastSet(state, selectedDate, btn.dataset.ref, task);
+    changed();
+  }
   else if (a === 'toggle-info') {
     openInfoTask = openInfoTask === btn.dataset.taskkey ? null : btn.dataset.taskkey;
     render();
@@ -345,9 +414,19 @@ document.addEventListener('click', async e => {
   else if (a === 'signout') { await signOut(); render(); }
 });
 
+// Enter inside the reps/weight inputs logs the set
+document.addEventListener('keydown', e => {
+  if (e.key !== 'Enter') return;
+  const input = e.target.closest?.('.set-in');
+  if (!input) return;
+  const tk = input.id.replace(/^set[wr]-/, '');
+  document.querySelector(`[data-action="save-set"][data-ref="${tk.split('.').slice(0, 2).join('.')}"][data-task="${tk.split('.').slice(2).join('.')}"]`)?.click();
+});
+
 // desktop hover: open info card on mouseenter of the task label
 if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
   document.addEventListener('mouseover', e => {
+    if (openSetForm) return; // don't re-render (and wipe typed input) while logging a set
     const label = e.target.closest('[data-action="toggle-info"]');
     if (label && openInfoTask !== label.dataset.taskkey) {
       openInfoTask = label.dataset.taskkey;
